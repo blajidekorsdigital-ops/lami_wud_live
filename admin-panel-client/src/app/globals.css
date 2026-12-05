@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #f68b1f;
+  --color-brand-dark: #3a2624;
+  --color-brand-brown: #5a302f;
+  --color-line: #e9e4df;
+  --color-surface: #f8f6f2;
+  --color-cream: #f7efe3;
+}
+
+body {
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  color: #222222;
+  background: #ffffff;
+}
+
+/* ---------- react-toastify: brown theme ---------- */
+:root {
+
+  --toast-brown: #6b4226;
+  --toast-brown-dark: #5a361e;  
+  --toast-sandal: #e8d5b7;       
+}
+
+
+.Toastify__toast-container--top-right {
+  top: 4.5rem;
+}
+
+.app-toast.Toastify__toast {
+  background: var(--toast-brown);
+  color: var(--toast-sandal);
+  border: 1.5px solid var(--toast-sandal);
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(107, 66, 38, 0.3);
+  font-size: 12.5px;
+  font-weight: 500;
+  min-height: 48px;
+}
+
+/* icon + close button sandal color */
+.app-toast .Toastify__toast-icon svg {
+  fill: var(--toast-sandal);
+}
+.app-toast .Toastify__close-button {
+  color: var(--toast-sandal);
+  opacity: 0.7;
+}
+.app-toast .Toastify__close-button:hover {
+  opacity: 1;
+}
+
+
+.app-toast.Toastify__toast--error {
+  background: var(--toast-brown-dark);
+}
+.app-toast.Toastify__toast--error .Toastify__toast-icon svg {
+  fill: #ffb4a8;
+}
+
+
+@media (max-width: 480px) {
+  .Toastify__toast-container--top-right {
+    top: 3.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    padding: 0;
+  }
+}
