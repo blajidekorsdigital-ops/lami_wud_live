@@ -30,12 +30,11 @@ app.use(helmet());
 //   })
 // );
 
-const allowedOrigins = (process.env.CLIENT_URL || "")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
+const allowedOrigins = [
+  "https://lami-wud-admin-live.vercel.app",
+  "https://lami-wud-live.vercel.app"
 
-  console.log("Allowed origins:", allowedOrigins);
+];
 
 app.use(
   cors({
