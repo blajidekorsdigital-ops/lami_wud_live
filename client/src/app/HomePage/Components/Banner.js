@@ -5,7 +5,6 @@ import Image from "next/image";
 import Lenis from "lenis";
 import EnquiryModal from "@/components/EnquiryModal";
 
-
 const getLenis = () => {
   if (typeof window === "undefined") return null;
   if (!window.__lenis) {
@@ -46,7 +45,7 @@ const Banner = ({
   description,
   primaryButton,
   secondaryButton,
-  height,
+  // height,
   overlay = "bg-gradient-to-r from-[#3A2624ED] to-[#99999900]",
 }) => {
   const bgRef = useRef(null);
@@ -113,7 +112,7 @@ const Banner = ({
     <>
       <section
         ref={sectionRef}
-        className={`relative w-full overflow-hidden flex items-center ${height}`}
+        className="relative w-full h-[450px] sm:h-[520px] lg:h-[600px] xl:h-[650px] overflow-hidden flex items-center"
       >
         {/* Background image (parallax) */}
         <div

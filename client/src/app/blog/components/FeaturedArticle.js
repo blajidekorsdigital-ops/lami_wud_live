@@ -124,6 +124,14 @@ const wrapper =
 
 const fallbackImg = cloudinary.about.story;
 
+const getFirstParagraph = (html = "") => {
+  const match = html.match(/<p\b[^>]*>[\s\S]*?<\/p>/i);
+
+  if (match) return match[0];
+
+  return html.split(/<br\s*\/?>/i)[0];
+};
+
 const FeaturedArticle = () => {
   const ref = useRef(null);
   const [article, setArticle] = useState(null);
@@ -208,8 +216,10 @@ const FeaturedArticle = () => {
             </h2>
 
             <p
-              className="mt-5 text-sm sm:text-base leading-relaxed text-[#00000099] [&_b]:font-bold [&_strong]:font-bold [&_i]:italic [&_em]:italic [&_u]:underline"
-              dangerouslySetInnerHTML={{ __html: article.excerpt }}
+              className="mt-5 text-sm sm:text-base leading-relaxed text-[#00000099] [&_b]:font-bold [&_strong]:font-bold [&_i]:italic [&_em]:italic [&_u]:underline line-clamp-4"
+              dangerouslySetInnerHTML={{
+                __html: getFirstParagraph(article.excerpt),
+              }}
             />
 
             <div className="mt-6 inline-flex w-fit items-center gap-3 rounded-xl border border-[#E9E4DF] bg-white px-4 py-3">

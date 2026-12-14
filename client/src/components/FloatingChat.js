@@ -1,7 +1,7 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Phone, MessageSquareText, X, MessageSquare } from "lucide-react";
+import { Phone, MessageSquareText } from "lucide-react";
 
 // ---- Edit these ----
 const PHONE_DIGITS = "919789911811"; // country code + number (no +, no spaces)
@@ -28,10 +28,8 @@ const WhatsAppIcon = ({ size = 20 }) => (
 );
 
 const FloatingChat = () => {
-  const [open, setOpen] = useState(false);
+  // const [open, setOpen] = useState(true);
   const [isFooterVisible, setIsFooterVisible] = useState(false);
-  const boxRef = useRef(null);
-
   // Hide when footer is in view
   useEffect(() => {
     const footer = document.querySelector("footer");
@@ -40,28 +38,12 @@ const FloatingChat = () => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsFooterVisible(entry.isIntersecting);
-        if (entry.isIntersecting) setOpen(false);
       },
       { threshold: 0.05 },
     );
     observer.observe(footer);
     return () => observer.disconnect();
   }, []);
-
-  // Close on outside click / Escape
-  useEffect(() => {
-    if (!open) return;
-    const onClick = (e) => {
-      if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false);
-    };
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
 
   const actions = [
     {
@@ -87,99 +69,128 @@ const FloatingChat = () => {
   ];
 
   const pillCls =
-    "flex items-center justify-center rounded-full bg-white p-1.5 shadow-lg ring-1 ring-black/5 transition-transform duration-200 hover:scale-[1.03]";
+    "flex items-center justify-center rounded-full p-1.5 transition-transform duration-200 hover:scale-[1.03]";
+
+  const floatingAnimations = `
+  @keyframes chatSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(25px) scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes whatsappPulse {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.35);
+    }
+    50% {
+      box-shadow: 0 0 0 10px rgba(37, 211, 102, 0);
+    }
+  }
+
+  @keyframes gentleFloat {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+
+  .chat-slide-up {
+    animation: chatSlideUp 0.65s ease-out both;
+  }
+
+  .chat-whatsapp-pulse {
+    animation: whatsappPulse 2.2s ease-in-out infinite;
+  }
+
+  .chat-gentle-float {
+    animation: gentleFloat 3s ease-in-out infinite;
+  }
+
+  .chat-action-hover {
+    transition: transform 0.3s ease, filter 0.3s ease;
+  }
+
+  .chat-action-hover:hover {
+    transform: scale(1.13) rotate(-5deg);
+    filter: brightness(1.08);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chat-slide-up,
+    .chat-whatsapp-pulse,
+    .chat-gentle-float {
+      animation: none !important;
+    }
+    .chat-action-hover {
+      transition: none;
+    }
+  }
+`;
 
   return (
-    <div
-      ref={boxRef}
-      className={`fixed bottom-5 right-4 sm:bottom-8 lg:right-6 z-50 flex flex-col items-end gap-3 transition-all duration-500 ease-out ${
-        isFooterVisible
-          ? "translate-y-10 opacity-0 pointer-events-none"
-          : "translate-y-0 opacity-100"
-      }`}
-    >
-      {/* Action pills */}
-      <ul className="flex flex-col items-end gap-3">
-        {actions.map((a, i) => {
-          const inner = (
-            <span
-              className={`flex h-10 w-10 items-center justify-center rounded-full text-white ${a.bg}`}
-            >
-              {a.icon}
-            </span>
-          );
+    <>
+      <style>{floatingAnimations}</style>
 
-          return (
-            <li
-              key={a.label}
-              style={{
-                transitionDelay: open
-                  ? `${i * 60}ms`
-                  : `${(actions.length - 1 - i) * 40}ms`,
-              }}
-              className={`transition-all duration-300 ease-out ${
-                open
-                  ? "translate-y-0 scale-100 opacity-100"
-                  : "pointer-events-none translate-y-4 scale-90 opacity-0"
-              }`}
-            >
-              {a.internal ? (
-                <Link
-                  href={a.href}
-                  onClick={() => setOpen(false)}
-                  className={pillCls}
-                  tabIndex={open ? 0 : -1}
-                >
-                  {inner}
-                </Link>
-              ) : (
-                <a
-                  href={a.href}
-                  target={a.external ? "_blank" : undefined}
-                  rel={a.external ? "noopener noreferrer" : undefined}
-                  onClick={() => setOpen(false)}
-                  className={pillCls}
-                  tabIndex={open ? 0 : -1}
-                >
-                  {inner}
-                </a>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-
-      {/* Main toggle */}
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-label={open ? "Close contact options" : "Open contact options"}
-        aria-expanded={open}
-        className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#F68B1F] text-white shadow-xl transition-all duration-300 hover:scale-105"
+      <div
+        className={`fixed bottom-5 right-4 sm:bottom-8 lg:right-6 z-50 flex flex-col items-end gap-3 transition-all duration-500 ease-out ${
+          isFooterVisible
+            ? "translate-y-10 opacity-0 pointer-events-none"
+            : "translate-y-0 opacity-100"
+        }`}
       >
-        {!open && (
-          <span className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-[#F68B1F]/30" />
-        )}
-        <MessageSquare
-          size={24}
-          strokeWidth={1.8}
-          className={`absolute transition-all duration-300 ${
-            open
-              ? "rotate-90 scale-0 opacity-0"
-              : "rotate-0 scale-100 opacity-100"
-          }`}
-        />
-        <X
-          size={24}
-          strokeWidth={2}
-          className={`absolute transition-all duration-300 ${
-            open
-              ? "rotate-0 scale-100 opacity-100"
-              : "-rotate-90 scale-0 opacity-0"
-          }`}
-        />
-      </button>
-    </div>
+        {/* Action pills */}
+        {/* Action pills */}
+        <ul className="flex flex-col items-end gap-3">
+          {actions.map((a) => {
+            const inner = (
+              <span
+                className={`flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lg chat-action-hover ${
+                  a.bg
+                } ${
+                  a.label === "Chat on WhatsApp"
+                    ? "chat-whatsapp-pulse"
+                    : "chat-gentle-float"
+                }`}
+              >
+                {a.icon}
+              </span>
+            );
+
+            return (
+              <li
+                key={a.label}
+                className="chat-slide-up"
+                style={{
+                  animationDelay: `${actions.indexOf(a) * 0.15}s`,
+                }}
+              >
+                {a.internal ? (
+                  <Link href={a.href} className={pillCls}>
+                    {inner}
+                  </Link>
+                ) : (
+                  <a
+                    href={a.href}
+                    target={a.external ? "_blank" : undefined}
+                    rel={a.external ? "noopener noreferrer" : undefined}
+                    className={pillCls}
+                  >
+                    {inner}
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </>
   );
 };
 

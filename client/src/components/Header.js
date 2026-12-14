@@ -13,7 +13,7 @@ const navLinks = [
   { label: "Products", path: "/products" },
   { label: "Applications", path: "/applications" },
   { label: "Decors", path: "/decors" },
-  { label: "Gallery", path: "/gallery" },
+  // { label: "Gallery", path: "/gallery" },
   { label: "Blog", path: "/blog" },
   { label: "Contact Us", path: "/contact-us" },
 ];

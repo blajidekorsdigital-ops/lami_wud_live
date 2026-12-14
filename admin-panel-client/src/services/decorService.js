@@ -1,24 +1,35 @@
 import api from "@/lib/apiClient";
 import SummaryApi, { buildUrl } from "@/constants/SummaryApi";
 
-const normalize = (d) => ({
-  id: d._id,
-  name: d.designName,
-  seriesId: d.collection?._id || d.collection || "",
-  seriesName: d.collection?.collectionName || "",
-  description: d.shortDescription || "",
-  materialImages: (d.materialImages || []).map((img) => ({ url: img.url, id: img._id })),
-  appliedImages: (d.interiorImages || []).map((img) => ({ url: img.url, id: img._id })),
-  materialImage: d.materialImages?.[0]?.url || "",
-  appliedImage: d.interiorImages?.[0]?.url || "",
-  sizes: d.availableSheetSizes || [],
-  finish: d.finishTextures || [],
-  features: d.featureHighlights || [],
-  status: d.status,
-  visible: !!d.catalogueVisibility,
-  isNew: !!d.isNewArrival,
-  date: d.createdAt,
-});
+const normalize = (d) => {
+  const materials = (d.materialImages || []).map((m, i) => ({
+    id: m._id,
+    url: m.url,
+    name: m.designName || "",
+    seriesId: m.collection?._id || m.collection || "",
+    seriesName: m.collection?.collectionName || "",
+    description: m.shortDescription || "",
+    sizes: m.availableSheetSizes || [],
+    finish: m.finishTextures || [],
+    appliedImages: [...(m.interiorImages || []), ...(i === 0 ? d.interiorImages || [] : [])]
+      .map((img) => ({ id: img._id, url: img.url })),
+  }));
+  const common = d.materialImages?.[0] || {};
+  const first = materials[0] || {};
+
+  return {
+    ...first,
+    id: d._id,
+    materials,
+    materialImage: first.url || "",
+    appliedImage: first.appliedImages?.[0]?.url || "",
+    features: common.featureHighlights || [],
+    status: common.status,
+    visible: !!common.catalogueVisibility,
+    isNew: !!common.isNewArrival,
+    date: d.createdAt,
+  };
+};
 
 export const getDecorDesigns = async ({
   page = 1,
@@ -53,14 +64,28 @@ export const getDecorDesigns = async ({
   };
 };
 
-const buildDesignForm = ({ materialFiles, appliedFiles, ...fields }) => {
+const buildDesignForm = ({ materials, features, status, visible, isNew }) => {
   const fd = new FormData();
-  Object.entries(fields).forEach(([k, v]) => {
-    if (v === undefined || v === null || v === "") return;
-    fd.append(k, Array.isArray(v) ? JSON.stringify(v) : v);
+  const list = materials.map((m, i) => {
+    if (m.file) fd.append(`material_${i}`, m.file);
+    m.appliedImages.filter((x) => x.file).forEach((x) => fd.append(`interior_${i}`, x.file));
+    return {
+      id: m.id,
+      designName: m.name.trim(),
+      collection: m.seriesId,
+      shortDescription: m.description.trim(),
+      availableSheetSizes: m.sizes,
+      finishTextures: m.finish,
+      removeInteriorImageIds: m.originalImageIds.filter(
+        (id) => !m.appliedImages.some((x) => x.id === id)
+      ),
+    };
   });
-  (materialFiles || []).forEach((f) => fd.append("materialImages", f));
-  (appliedFiles || []).forEach((f) => fd.append("interiorImages", f));
+  fd.append("materials", JSON.stringify(list));
+  fd.append("featureHighlights", JSON.stringify(features));
+  fd.append("status", status);
+  fd.append("catalogueVisibility", String(visible));
+  fd.append("isNewArrival", String(isNew));
   return fd;
 };
 
@@ -69,19 +94,7 @@ export const createDesign = async (payload) => {
   const res = await api({
     url,
     method,
-    data: buildDesignForm({
-      designName: payload.name,
-      collection: payload.seriesId,
-      shortDescription: payload.description,
-      availableSheetSizes: payload.sizes,
-      finishTextures: payload.finish,
-      featureHighlights: payload.features,
-      status: payload.status,
-      catalogueVisibility: payload.visible ? "true" : "false",
-      isNewArrival: payload.isNew ? "true" : "false",
-      materialFiles: payload.materialFiles,
-      appliedFiles: payload.appliedFiles,
-    }),
+    data: buildDesignForm(payload),
     headers: { "Content-Type": "multipart/form-data" },
   });
   return normalize(res.data.data);
@@ -92,25 +105,7 @@ export const updateDesign = async (id, payload) => {
   const res = await api({
     url,
     method,
-    data: buildDesignForm({
-      designName: payload.name,
-      collection: payload.seriesId,
-      shortDescription: payload.description,
-      availableSheetSizes: payload.sizes,
-      finishTextures: payload.finish,
-      featureHighlights: payload.features,
-      status: payload.status,
-      catalogueVisibility: payload.visible ? "true" : "false",
-      isNewArrival: payload.isNew ? "true" : "false",
-      materialFiles: payload.materialFiles,
-      appliedFiles: payload.appliedFiles,
-      removeMaterialImageIds: payload.removeMaterialImageIds?.length
-        ? payload.removeMaterialImageIds
-        : undefined,
-      removeInteriorImageIds: payload.removeInteriorImageIds?.length
-        ? payload.removeInteriorImageIds
-        : undefined,
-    }),
+    data: buildDesignForm(payload),
     headers: { "Content-Type": "multipart/form-data" },
   });
   return normalize(res.data.data);

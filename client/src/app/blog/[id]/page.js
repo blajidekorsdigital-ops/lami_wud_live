@@ -1,5 +1,7 @@
-import React from "react";
-import { notFound } from "next/navigation";
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
@@ -247,27 +249,50 @@ const renderBlock = (block, index) => {
   }
 };
 
-const BlogDetailPage = async ({ params }) => {
-  const { id } = await params;
+const Page = () => {
+  const { id } = useParams();
+  const router = useRouter();
 
-  let blog = null;
+  const [blog, setBlog] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  try {
-    const res = await api({
-      url: `${SummaryApi.getBlogById.url}/${id}`,
-      method: SummaryApi.getBlogById.method,
-    });
+  useEffect(() => {
+    const fetchBlog = async () => {
+      try {
+        const res = await api({
+          url: `${SummaryApi.getBlogById.url}/${id}`,
+          method: SummaryApi.getBlogById.method,
+        });
 
-    if (res.data?.success && res.data?.data) {
-      blog = res.data.data;
-    }
-  } catch (err) {
-    console.error("Failed to fetch blog detail:", err);
+        if (
+          res.data?.success &&
+          res.data?.data &&
+          res.data.data.status === "published"
+        ) {
+          setBlog(res.data.data);
+        } else {
+          router.replace("/not-found");
+        }
+      } catch (err) {
+        console.error("Failed to fetch blog detail:", err);
+        router.replace("/not-found");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (id) fetchBlog();
+  }, [id, router]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <p className="text-sm text-[#F68B1F]">Loading...</p>
+      </div>
+    );
   }
 
-  if (!blog || blog.status !== "published") {
-    notFound();
-  }
+  if (!blog) return null;
 
   const heroImage = blog.heroimage?.url || cloudinary.about.story;
 
@@ -344,4 +369,4 @@ const BlogDetailPage = async ({ params }) => {
   );
 };
 
-export default BlogDetailPage;
+export default Page;

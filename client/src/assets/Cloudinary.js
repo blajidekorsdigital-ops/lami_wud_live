@@ -1,11 +1,16 @@
 export const cloudinary = {
   about: {
-    hero: "https://res.cloudinary.com/lamiwud/image/upload/v1794808368/AboutBanner.webp",
+    hero: "https://res.cloudinary.com/lamiwud/image/upload/v1796977044/About_banner.webp",
     story:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808368/About.webp",
-    team: "https://res.cloudinary.com/lamiwud/image/upload/v1794808368/Team.webp",
-    material:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808368/Material.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1796977044/Our_Story.webp",
+    capacity:
+      "https://res.cloudinary.com/lamiwud/image/upload/v1796977045/OUR_CAPABILITY.webp",
+    wood: "https://res.cloudinary.com/lamiwud/image/upload/v1796977045/Wood-Based_Core.webp",
+    paper: "https://res.cloudinary.com/lamiwud/image/upload/v1796977044/Decor_Paper_and_Resin_Preparation.webp",
+    precision: "https://res.cloudinary.com/lamiwud/image/upload/v1796977044/Precision_Prelamination.webp",
+    surface: "https://res.cloudinary.com/lamiwud/image/upload/v1796977044/Surface_Finishing.webp",
+    quality: "https://res.cloudinary.com/lamiwud/image/upload/v1796977044/Quality_Inspection.webp",
+    pack: "https://res.cloudinary.com/lamiwud/image/upload/v1796977045/Ready_for_Packing_and_Delivery.webp",
   },
 
   applications: {
@@ -41,7 +46,7 @@ export const cloudinary = {
   },
 
   productPage: {
-    hero: "https://res.cloudinary.com/lamiwud/image/upload/v1794808423/ProductBanner.webp",
+    hero: "https://res.cloudinary.com/lamiwud/image/upload/v1796988081/Products_Banner.webp",
     mdf: "https://res.cloudinary.com/lamiwud/image/upload/v1794808422/MDF.webp",
     particle:
       "https://res.cloudinary.com/lamiwud/image/upload/v1794808422/Particle_board.webp",
@@ -55,7 +60,7 @@ export const cloudinary = {
     map: "https://res.cloudinary.com/lamiwud/image/upload/v1794808392/MapImg.webp",
   },
   blogPage: {
-    hero: "https://res.cloudinary.com/lamiwud/image/upload/v1794808390/BlogBanner.webp",
+    hero: "https://res.cloudinary.com/lamiwud/image/upload/v1796990460/Blog_banner.webp",
     productOne:
       "https://res.cloudinary.com/lamiwud/image/upload/v1794808390/Product1.webp",
     productTwo:
@@ -249,4 +254,8 @@ export const cloudinary = {
     allCatalogues:
       "https://res.cloudinary.com/lamiwud/image/upload/v1794813351/Lamiwud_Catalogue.pdf",
   },
+
+  decors: {
+    hero: "https://res.cloudinary.com/lamiwud/image/upload/v1796989432/Decor_Banner.webp"
+  }
 };

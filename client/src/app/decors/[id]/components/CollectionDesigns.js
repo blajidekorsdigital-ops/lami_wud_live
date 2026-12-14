@@ -2,9 +2,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 // import Link from "next/link";
-import { Search, X, ZoomIn } from "lucide-react";
+import { Search, ZoomIn } from "lucide-react";
 import SummaryApi from "@/common/SummaryApi";
 import api from "@/common/apiClient";
+import DecorModal from "./DecorModal";
+import { flattenMaterials } from "@/common/decorMaterials";
 
 const wrapper =
   "max-w-[1500px] md:max-w-[768px] lg:max-w-[1024px] xl:max-w-[1220px] 2xl:max-w-[1500px] mx-auto px-3 sm:px-3 lg:px-4 xl:px-10";
@@ -15,8 +17,8 @@ const CollectionDesigns = ({ collectionId }) => {
   const [activeTab, setActiveTab] = useState("All Decors");
   const [query, setQuery] = useState("");
   const [selectedDesign, setSelectedDesign] = useState(null);
-  const [previewMode, setPreviewMode] = useState("material");
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  // const [previewMode, setPreviewMode] = useState("material");
+  // const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   useEffect(() => {
     if (!collectionId) return;
@@ -38,10 +40,7 @@ const CollectionDesigns = ({ collectionId }) => {
           const list = res.data?.data?.designs || [];
           // Extra frontend guard in case status wasn't filtered
           setDesigns(
-            list.filter(
-              (d) =>
-                d.status === "Published" && d.catalogueVisibility !== false,
-            ),
+            flattenMaterials(list).filter((m) => m.seriesId === collectionId),
           );
         }
       } catch (error) {
@@ -55,40 +54,19 @@ const CollectionDesigns = ({ collectionId }) => {
   }, [collectionId]);
 
   // Dynamic filter tabs: All Decors, New Arrivals, + Category names from designs
-  const tabs = useMemo(() => {
-    const categoryNames = [
-      ...new Set(
-        designs.map((d) => d.category?.collectionName?.trim()).filter(Boolean),
-      ),
-    ];
-
-    return ["All Decors", "New Arrivals", ...categoryNames];
-  }, [designs]);
+  const tabs = ["All Decors", "New Arrivals"];
 
   // Filtered designs by tab & search query (name or SKU)
   const filteredDesigns = useMemo(() => {
     const q = query.trim().toLowerCase();
-
-    return designs
-      .filter((d) => {
-        if (activeTab === "All Decors") return true;
-        if (activeTab === "New Arrivals") return d.isNewArrival === true;
-        return d.category?.collectionName?.trim() === activeTab;
-      })
-      .filter((d) => {
-        if (!q) return true;
-        return (
-          d.designName?.toLowerCase().includes(q) ||
-          d.skuCode?.toLowerCase().includes(q)
-        );
-      });
+    return designs.filter(
+      (d) =>
+        (activeTab === "All Decors" || d.isNewArrival) &&
+        (!q || d.designName?.toLowerCase().includes(q)),
+    );
   }, [designs, activeTab, query]);
 
-  const openModal = (design) => {
-    setSelectedDesign(design);
-    setPreviewMode("material");
-    setActiveImageIndex(0);
-  };
+  const openModal = (design) => setSelectedDesign(design);
 
   return (
     <section className="w-full bg-[#FAF9F6] pb-16">
@@ -134,7 +112,7 @@ const CollectionDesigns = ({ collectionId }) => {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search by Decor Name or SKU..."
+                  placeholder="Search by Decor Name..."
                   className="w-full rounded-md border border-[#E9E4DF] bg-white py-2 pl-3.5 pr-9 text-xs text-[#222222] outline-none transition-colors placeholder:text-[#00000066] focus:border-[#F68B1F]"
                 />
                 <Search className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#00000066]" />
@@ -169,10 +147,7 @@ const CollectionDesigns = ({ collectionId }) => {
         ) : filteredDesigns.length ? (
           <div className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {filteredDesigns.map((design) => {
-              const imgUrl =
-                design.materialImages?.[0]?.url ||
-                design.interiorImages?.[0]?.url ||
-                "";
+              const imgUrl = design.url;
 
               return (
                 <div
@@ -224,188 +199,13 @@ const CollectionDesigns = ({ collectionId }) => {
         )}
       </div>
 
-      {/* Preview Lightbox Modal */}
       {selectedDesign && (
-        <div
-          onClick={() => setSelectedDesign(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl"
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedDesign(null)}
-              aria-label="Close modal"
-              className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#222222] shadow hover:bg-white"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            <div className="grid grid-cols-1 md:grid-cols-2">
-              {/* Image & Thumbnails Column */}
-              <div className="flex flex-col">
-                {(() => {
-                  const currentImages =
-                    previewMode === "interior"
-                      ? selectedDesign.interiorImages || []
-                      : selectedDesign.materialImages || [];
-                  const activeImgUrl =
-                    currentImages[activeImageIndex]?.url ||
-                    currentImages[0]?.url ||
-                    "";
-
-                  return (
-                    <>
-                      <div className="relative aspect-square w-full bg-[#F7F5F1]">
-                        <Image
-                          src={activeImgUrl}
-                          alt={selectedDesign.designName}
-                          fill
-                          unoptimized
-                          className="object-cover"
-                        />
-
-                        {/* Texture / Interior Toggle Buttons */}
-                        {selectedDesign.materialImages?.length > 0 &&
-                          selectedDesign.interiorImages?.length > 0 && (
-                            <div className="absolute bottom-3 left-3 flex gap-2 z-10">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setPreviewMode("material");
-                                  setActiveImageIndex(0);
-                                }}
-                                className={`rounded-md px-2.5 py-1 text-[11px] font-medium shadow-sm ${
-                                  previewMode === "material"
-                                    ? "bg-[#F68B1F] text-white"
-                                    : "bg-white/90 text-[#222222]"
-                                }`}
-                              >
-                                Texture ({selectedDesign.materialImages.length})
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setPreviewMode("interior");
-                                  setActiveImageIndex(0);
-                                }}
-                                className={`rounded-md px-2.5 py-1 text-[11px] font-medium shadow-sm ${
-                                  previewMode === "interior"
-                                    ? "bg-[#F68B1F] text-white"
-                                    : "bg-white/90 text-[#222222]"
-                                }`}
-                              >
-                                In Interior (
-                                {selectedDesign.interiorImages.length})
-                              </button>
-                            </div>
-                          )}
-                      </div>
-
-                      {/* Multiple Images Thumbnail Strip */}
-                      {currentImages.length > 1 && (
-                        <div className="flex gap-2 border-t border-[#E9E4DF] bg-white p-3 overflow-x-auto">
-                          {currentImages.map((img, idx) => (
-                            <button
-                              key={img._id || idx}
-                              type="button"
-                              onClick={() => setActiveImageIndex(idx)}
-                              className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-md border-2 transition-all ${
-                                activeImageIndex === idx
-                                  ? "border-[#F68B1F] scale-105"
-                                  : "border-transparent opacity-60 hover:opacity-100"
-                              }`}
-                            >
-                              <Image
-                                src={img.url}
-                                alt="thumbnail"
-                                fill
-                                unoptimized
-                                className="object-cover"
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </>
-                  );
-                })()}
-              </div>
-
-              <div className="flex flex-col justify-between p-6">
-                <div>
-                  {selectedDesign.category?.collectionName && (
-                    <span className="inline-block rounded-full bg-[#FEF0DC] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#F68B1F]">
-                      {selectedDesign.category.collectionName}
-                    </span>
-                  )}
-
-                  <h3 className="mt-2 text-xl font-semibold text-[#222222]">
-                    {selectedDesign.designName}
-                  </h3>
-                  <p className="mt-0.5 text-xs text-[#00000080]">
-                    SKU: {selectedDesign.skuCode}
-                  </p>
-
-                  {selectedDesign.shortDescription && (
-                    <p className="mt-3 text-xs leading-relaxed text-[#00000099]">
-                      {selectedDesign.shortDescription}
-                    </p>
-                  )}
-
-                  {selectedDesign.thicknessOptions?.length > 0 && (
-                    <div className="mt-4">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#222222]">
-                        Thickness
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {selectedDesign.thicknessOptions.map((t) => (
-                          <span
-                            key={t}
-                            className="rounded border border-[#E9E4DF] px-2 py-0.5 text-[11px] text-[#222222]"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {selectedDesign.availableSheetSizes?.length > 0 && (
-                    <div className="mt-3">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#222222]">
-                        Sheet Sizes
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {selectedDesign.availableSheetSizes.map((size) => (
-                          <span
-                            key={size}
-                            className="rounded border border-[#E9E4DF] px-2 py-0.5 text-[11px] text-[#222222]"
-                          >
-                            {size}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {selectedDesign.finishTextures?.length > 0 && (
-                    <div className="mt-3">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#222222]">
-                        Finish & Texture
-                      </p>
-                      <p className="mt-1 text-xs text-[#00000099]">
-                        {selectedDesign.finishTextures.join(", ")}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <DecorModal
+          item={selectedDesign}
+          items={designs.filter((d) => d.designId === selectedDesign.designId)}
+          onSelect={setSelectedDesign}
+          onClose={() => setSelectedDesign(null)}
+        />
       )}
     </section>
   );

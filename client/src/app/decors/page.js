@@ -1,4 +1,5 @@
-import React from "react";
+"use client";
+import React, { useEffect, useState } from "react";
 import Banner from "../HomePage/Components/Banner";
 import { cloudinary } from "@/assets/Cloudinary";
 import ArticlesSection from "../applications/components/ArticlesSection";
@@ -7,32 +8,44 @@ import ProductSpecs from "./components/ProductSpecs";
 import SeriesCollections from "./components/SeriesCollections";
 import api from "@/common/apiClient";
 import SummaryApi from "@/common/SummaryApi";
-const HeroBg = cloudinary.productPage.hero;
+const HeroBg = cloudinary.decors.hero;
 
 export const dynamic = "force-dynamic";
 
-const page = async () => {
-  let articles = [];
-  try {
-    const res = await api({
-      ...SummaryApi.getAllBlogs,
-      params: { status: "published" },
-    });
-    if (res.data?.success) {
-      articles = (res.data.data || [])
-        .filter((b) => b.status === "published")
-        .slice(0, 4);
-    }
-  } catch (err) {
-    console.error("Failed to fetch articles:", err);
-  }
+const Page = () => {
+  const [articles, setArticles] = useState([]);
+
+  useEffect(() => {
+    const fetchArticles = async () => {
+      try {
+        const res = await api({
+          ...SummaryApi.getAllBlogs,
+          params: { status: "published" },
+        });
+
+        if (res.data?.success) {
+          setArticles(
+            (res.data.data || [])
+              .filter((b) => b.status === "published")
+              .slice(0, 4),
+          );
+        }
+      } catch (err) {
+        console.error("Failed to fetch articles:", err);
+      }
+    };
+
+    fetchArticles();
+  }, []);
 
   return (
     <div>
       <Banner
         bgImage={HeroBg}
         tag="100% WOODBASE PRELAM | MDF & PARTICLE BOARDS"
-        title={"Premium Decorative *Board Collections.*\nDesigned for\n*Every Space.*"}
+        title={
+          "Premium Decorative *Board Collections.*\nDesigned for\n*Every Space.*"
+        }
         description="Explore Lamiwud's exclusive range of prelaminated boards, featuring natural woodgrain patterns, refined textures and contemporary colours. Discover design possibilities that bring character, style and functionality to residential and commercial spaces."
         primaryButton={{ label: "Download Catalogue", href: "/catalogue" }}
         secondaryButton={{
@@ -66,4 +79,4 @@ const page = async () => {
   );
 };
 
-export default page;
+export default Page;

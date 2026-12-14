@@ -1,3 +1,4 @@
+
 import multer from "multer";
 import sharp from "sharp";
 
@@ -6,6 +7,7 @@ const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
   const allowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
+
   const extension = file.originalname
     .toLowerCase()
     .slice(file.originalname.lastIndexOf("."));
@@ -16,6 +18,7 @@ const fileFilter = (req, file, cb) => {
       false
     );
   }
+
   cb(null, true);
 };
 
@@ -49,6 +52,10 @@ export const compressImage = async (fileBuffer) => {
     .toBuffer();
 };
 
+// ==========================================
+// BLOG IMAGE UPLOAD
+// ==========================================
+
 const blogUpload = multer({
   storage,
   limits: { fileSize: MAX_FILE_SIZE, files: 25 },
@@ -60,22 +67,45 @@ export const uploadBlogImages = blogUpload.fields([
   { name: "image", maxCount: 20 },
 ]);
 
+// ==========================================
+// DESIGN IMAGE UPLOAD (SINGLE + BULK)
+// ==========================================
+
 const designUpload = multer({
   storage,
-  limits: { fileSize: MAX_FILE_SIZE },
+  limits: {
+    fileSize: MAX_FILE_SIZE,
+    files: 50,
+  },
   fileFilter,
 });
 
-export const uploadDesignImages = designUpload.fields([
-  { name: "materialImages" },
-  { name: "interiorImages" },
-]);
+// Accepts:
+// Single:
+// materialImages
+// interiorImages
+//
+// Bulk:
+// design_0_materialImages
+// design_0_interiorImages
+// design_1_materialImages
+// design_1_interiorImages
+
+export const uploadDesignImages = designUpload.any();
+
+// ==========================================
+// OTHER IMAGE UPLOADS
+// ==========================================
 
 export const uploadCollectionImage = upload.single("coverImage");
 
 export const uploadGalleryImages = designUpload.array("images");
 
 export const uploadCategoryImage = upload.single("image");
+
+// ==========================================
+// PRODUCT IMAGE UPLOAD
+// ==========================================
 
 const productUpload = multer({
   storage,

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import api from "@/common/apiClient";
 import SummaryApi from "@/common/SummaryApi";
+import { flattenMaterials } from "@/common/decorMaterials";
 
 const wrapper =
   "max-w-[1500px] md:max-w-[768px] lg:max-w-[1024px] xl:max-w-[1220px] 2xl:max-w-[1500px] mx-auto px-3 sm:px-3 lg:px-4 xl:px-10";
@@ -23,7 +24,7 @@ const wrapper =
 // false -> every collection in the response is shown
 const HIDE_EMPTY_COLLECTIONS = true;
 
-const MAX_VARIETIES = 12;
+const MAX_VARIETIES = 4;
 const MAX_FEATURES = 4;
 
 // Optional nicer copy for known collections (matched by name, case-insensitive).
@@ -81,14 +82,11 @@ const slugKey = (s = "") =>
 /* Turn the API response into the list of sections */
 const buildSeries = (data) => {
   const collections = data?.summary?.collections || [];
-  const designs = data?.designs || [];
+  const designs = flattenMaterials(data?.designs);
 
   return collections
     .map((c) => {
-      const colDesigns = designs.filter(
-        (d) => (d.collection?._id || d.collection) === c.collectionId,
-      );
-      const withImg = colDesigns.filter((d) => d.materialImages?.[0]?.url);
+      const colDesigns = designs.filter((d) => d.seriesId === c.collectionId);
 
       const copy =
         copyByName[c.collectionName?.trim().toLowerCase()] ||
@@ -103,8 +101,7 @@ const buildSeries = (data) => {
 
       // ONE space image: first interior image found in this collection
       const spaceImage =
-        colDesigns.find((d) => d.interiorImages?.[0]?.url)?.interiorImages[0]
-          .url || "";
+        colDesigns.find((d) => d.interiors[0])?.interiors[0].url || "";
 
       return {
         key: slugKey(c.collectionName) || c.collectionId,
@@ -117,10 +114,10 @@ const buildSeries = (data) => {
         href: `/decors/${c.collectionId}`,
         count: colDesigns.length,
         spaceImage,
-        varieties: withImg.slice(0, MAX_VARIETIES).map((d) => ({
-          id: d._id,
+        varieties: colDesigns.slice(0, MAX_VARIETIES).map((d) => ({
+          id: d.id,
           name: d.designName,
-          image: d.materialImages[0].url,
+          image: d.url,
         })),
         features: feats,
       };
@@ -366,7 +363,7 @@ const SeriesCollections = () => {
                 <p className="mb-4 text-[11px] font-semibold uppercase tracking-widest text-[#222222]">
                   See It in Your Space
                 </p>
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#F7F5F1] lg:aspect-[4/3.1]">
+                <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#F7F5F1]">
                   {s.spaceImage ? (
                     <Image
                       src={s.spaceImage}

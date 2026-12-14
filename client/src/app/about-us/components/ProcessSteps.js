@@ -2,12 +2,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { cloudinary } from "@/assets/Cloudinary";
-const Img1 = cloudinary.about.material;
-const Img2 = cloudinary.about.team;
-const Img3 = cloudinary.about.material;
-const Img4 = cloudinary.about.team;
-const Img5 = cloudinary.about.material;
-const Img6 = cloudinary.about.team;
+const Img1 = cloudinary.about.wood;
+const Img2 = cloudinary.about.paper;
+const Img3 = cloudinary.about.precision;
+const Img4 = cloudinary.about.surface;
+const Img5 = cloudinary.about.quality;
+const Img6 = cloudinary.about.pack;
 
 const wrapper =
   "max-w-[1500px] md:max-w-[768px] lg:max-w-[1024px] xl:max-w-[1220px] 2xl:max-w-[1500px] mx-auto px-3 sm:px-3 lg:px-4 xl:px-10";

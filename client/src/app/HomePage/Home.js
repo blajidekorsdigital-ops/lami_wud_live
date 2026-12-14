@@ -1,3 +1,5 @@
+"use client"
+import { useEffect, useState } from "react";
 import About from "./Components/About";
 import Banner from "./Components/Banner";
 import HeroBg from "@/assets/HomeImages/Banner.webp";
@@ -22,19 +24,32 @@ const items = [
   { label: "2–3 Day Processing" },
 ];
 
-export default async function Home() {
-    let productsData = [];
-  try {
-    const res = await api({
-      ...SummaryApi.getAllProducts,
-      params: { status: "Published", catalogueVisibility: true, paginate: false },
-    });
-    if (res.data?.success) {
-      productsData = res.data.data?.products || [];
-    }
-  } catch (err) {
-    console.error("Failed to fetch products:", err);
-  }
+export default function Home() {
+  const [productsData, setProductsData] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+
+    const fetchProducts = async () => {
+      try {
+        const res = await api({
+          ...SummaryApi.getAllProducts,
+          params: { status: "Published", catalogueVisibility: true, paginate: false },
+        });
+        if (active && res.data?.success) {
+          setProductsData(res.data.data?.products || []);
+        }
+      } catch (err) {
+        if (active) console.error("Failed to fetch products:", err);
+      }
+    };
+
+    fetchProducts();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div>
       <Banner

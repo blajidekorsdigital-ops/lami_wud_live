@@ -1,4 +1,5 @@
-import React from "react";
+"use client";
+import React, { useEffect, useState } from "react";
 // import ProductSpecs from "./components/ProductSpecs";
 import CollectionDesigns from "./components/CollectionDesigns";
 import Banner from "@/app/HomePage/Components/Banner";
@@ -7,25 +8,36 @@ import CtaSection from "@/app/about-us/components/CtaSection";
 import { cloudinary } from "@/assets/Cloudinary";
 import api from "@/common/apiClient";
 import SummaryApi from "@/common/SummaryApi";
-const HeroBg = cloudinary.productPage.hero;
+import { useParams } from "next/navigation";
+const HeroBg = cloudinary.decors.hero;
 
-const page = async ({ params }) => {
-  const { id } = await params;
+const Page = () => {
+  const { id } = useParams();
 
-  let articles = [];
-  try {
-    const res = await api({
-      ...SummaryApi.getAllBlogs,
-      params: { status: "published" },
-    });
-    if (res.data?.success) {
-      articles = (res.data.data || [])
-        .filter((b) => b.status === "published")
-        .slice(0, 4);
-    }
-  } catch (err) {
-    console.error("Failed to fetch articles:", err);
-  }
+  const [articles, setArticles] = useState([]);
+
+  useEffect(() => {
+    const fetchArticles = async () => {
+      try {
+        const res = await api({
+          ...SummaryApi.getAllBlogs,
+          params: { status: "published" },
+        });
+
+        if (res.data?.success) {
+          setArticles(
+            (res.data.data || [])
+              .filter((b) => b.status === "published")
+              .slice(0, 4),
+          );
+        }
+      } catch (err) {
+        console.error("Failed to fetch articles:", err);
+      }
+    };
+
+    fetchArticles();
+  }, []);
 
   return (
     <div>
@@ -68,4 +80,4 @@ const page = async ({ params }) => {
   );
 };
 
-export default page;
+export default Page;

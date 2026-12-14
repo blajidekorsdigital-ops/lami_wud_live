@@ -2,7 +2,6 @@
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import DecorativeImg from "@/assets/HomeImages/Range1.webp";
 
 const wrapper =
   "max-w-[1500px] md:max-w-[768px] lg:max-w-[1024px] xl:max-w-[1220px] 2xl:max-w-[1500px] mx-auto px-3 sm:px-3 lg:px-4 xl:px-10";
@@ -17,11 +16,11 @@ const ProductRanges = ({ rawProducts = [] }) => {
   const ref = useRef(null);
 
   const ranges = rawProducts.slice(0, 3).map((p) => ({
-    title: p.category?.name || "",
+    title: p.category?.name || p.productName || "",
     text: p.category?.description || "",
     tags: p.category?.features || [],
     href: `/products/${p.category?.slug || p.slug}`,
-    image: p.category?.image?.url || DecorativeImg,
+    image: p.category?.image?.url || "",
   }));
 
   const displayRanges = ranges.length > 0 ? ranges : [];
@@ -29,19 +28,23 @@ const ProductRanges = ({ rawProducts = [] }) => {
   useEffect(() => {
     const els = ref.current?.querySelectorAll("[data-reveal]");
     if (!els?.length) return;
+
     const io = new IntersectionObserver(
-      (entries) =>
+      (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
             e.target.classList.add("is-visible");
             io.unobserve(e.target);
           }
-        }),
+        });
+      },
       { threshold: 0.15 },
     );
+
     els.forEach((el) => io.observe(el));
+
     return () => io.disconnect();
-  }, []);
+  }, [rawProducts]);
 
   return (
     <section ref={ref} className="bg-white py-16 w-full">
@@ -59,13 +62,15 @@ const ProductRanges = ({ rawProducts = [] }) => {
             <div key={r.title} data-reveal style={{ "--d": `${i * 100}ms` }}>
               <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E9E4DF] bg-white transition-shadow duration-300 hover:shadow-xl">
                 <div className="relative aspect-[4/3] w-full overflow-hidden">
-                  <Image
-                    src={r.image}
-                    alt={r.title}
-                    fill
-                    sizes="(min-width:768px) 33vw, 100vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
+                  {r.image && (
+                    <Image
+                      src={r.image}
+                      alt={r.title}
+                      fill
+                      sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  )}
                 </div>
 
                 <div className="flex flex-1 flex-col p-6">

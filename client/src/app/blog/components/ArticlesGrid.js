@@ -420,9 +420,8 @@ const ArticlesGrid = () => {
                 key={a.id}
                 data-reveal
                 style={{ "--d": `${(i % 4) * 70}ms` }}
-                className={i === 0 ? "sm:col-span-2" : ""}
               >
-                <ArticleCard a={a} featured={i === 0} />
+                <ArticleCard a={a} />
               </div>
             ))}
           </div>
