@@ -16,6 +16,7 @@ import {
 import api from "@/common/apiClient";
 import SummaryApi from "@/common/SummaryApi";
 import { flattenMaterials } from "@/common/decorMaterials";
+import DecorModal from "../[id]/components/DecorModal";
 
 const wrapper =
   "max-w-[1500px] md:max-w-[768px] lg:max-w-[1024px] xl:max-w-[1220px] 2xl:max-w-[1500px] mx-auto px-3 sm:px-3 lg:px-4 xl:px-10";
@@ -132,6 +133,9 @@ const SeriesCollections = () => {
   const [loading, setLoading] = useState(true);
   const [active, setActive] = useState("");
 
+  const [selectedDesign, setSelectedDesign] = useState(null);
+  const [allDesigns, setAllDesigns] = useState([]);
+
   // Fetch published designs & collections
   useEffect(() => {
     let cancelled = false;
@@ -146,7 +150,12 @@ const SeriesCollections = () => {
           },
         });
         if (cancelled || !res.data?.success) return;
-        const list = buildSeries(res.data?.data);
+        const responseData = res.data?.data;
+
+        const rawDesigns = flattenMaterials(responseData?.designs);
+        setAllDesigns(rawDesigns);
+
+        const list = buildSeries(responseData);
         setSeriesList(list);
         if (list[0]) setActive(list[0].key);
       } catch (error) {
@@ -317,7 +326,7 @@ const SeriesCollections = () => {
                 </p>
 
                 <div className="grid grid-cols-4 gap-3">
-                  {s.varieties.map((v) => (
+                  {/* {s.varieties.map((v) => (
                     <div key={v.id}>
                       <div className="group relative aspect-[1/2] w-full overflow-hidden rounded-lg border border-[#E9E4DF] bg-[#F7F5F1]">
                         <Image
@@ -333,7 +342,37 @@ const SeriesCollections = () => {
                         {v.name}
                       </p>
                     </div>
-                  ))}
+                  ))} */}
+                  {s.varieties.map((v) => {
+                    // Find the full design object from allDesigns to pass into the modal
+                    const fullDesignObj = allDesigns.find(
+                      (d) => String(d.id) === String(v.id),
+                    );
+
+                    return (
+                      <div
+                        key={v.id}
+                        onClick={() =>
+                          fullDesignObj && setSelectedDesign(fullDesignObj)
+                        }
+                        className="cursor-pointer group"
+                      >
+                        <div className="relative aspect-[1/2] w-full overflow-hidden rounded-lg border border-[#E9E4DF] bg-[#F7F5F1]">
+                          <Image
+                            src={v.image}
+                            alt={v.name}
+                            fill
+                            unoptimized
+                            sizes="(min-width:1024px) 10vw, 22vw"
+                            className="object-cover transition-transform duration-700 group-hover:scale-105"
+                          />
+                        </div>
+                        <p className="mt-2.5 text-center text-[11px] font-medium capitalize leading-tight text-[#222222]">
+                          {v.name}
+                        </p>
+                      </div>
+                    );
+                  })}
                 </div>
 
                 {s.features.length > 0 && (
@@ -380,6 +419,16 @@ const SeriesCollections = () => {
           </div>
         </section>
       ))}
+      {selectedDesign && (
+        <DecorModal
+          item={selectedDesign}
+          items={allDesigns.filter(
+            (d) => d.designId === selectedDesign.designId,
+          )}
+          onSelect={setSelectedDesign}
+          onClose={() => setSelectedDesign(null)}
+        />
+      )}
     </div>
   );
 };
