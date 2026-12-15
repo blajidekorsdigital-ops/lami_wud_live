@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { cloudinary } from "@/assets/Cloudinary";
 import EnquiryModal from "@/components/EnquiryModal";
-const FactoryImg = cloudinary.about.story;
+const FactoryImg = cloudinary.contactPage.contactDetails;
 
 const wrapper =
   "max-w-[1500px] md:max-w-[768px] lg:max-w-[1024px] xl:max-w-[1220px] 2xl:max-w-[1500px] mx-auto px-3 sm:px-3 lg:px-4 xl:px-10";

@@ -54,7 +54,7 @@ const ProductBenefits = () => {
   }, []);
 
   return (
-    <section ref={ref} className="bg-[#F8F6F2] py-16 w-full">
+    <section ref={ref} className="bg-[#F8F6F2] pt-16 w-full">
       <div className={wrapper}>
         <div className="text-center">
           <div

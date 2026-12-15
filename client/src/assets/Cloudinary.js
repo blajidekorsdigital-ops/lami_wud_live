@@ -14,35 +14,35 @@ export const cloudinary = {
   },
 
   applications: {
-    hero: "https://res.cloudinary.com/lamiwud/image/upload/v1794808386/Banner.webp",
+    hero: "https://res.cloudinary.com/lamiwud/image/upload/v1797331605/banner.webp",
     materialGuide:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808389/MaterialGuide.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331522/Material_Selection_Guide_Section_-_1400_1600_px.webp",
     homeOne:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808388/Home1.webp",
-    homeTwo:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808388/Home2.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331399/Modular_Kitchens.webp",
     homeThree:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808388/Home3.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331399/Living_Spaces.webp",
+    homeTwo:
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331398/Wardrobes_Storage.webp",
     homeFour:
       "https://res.cloudinary.com/lamiwud/image/upload/v1794808389/Home4.webp",
     builtOne:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808386/Built1.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331339/Corporate_Offices_1.webp",
     builtTwo:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808386/Built2.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331338/Conference_Meeting_Spaces.webp",
     builtThree:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808387/Built3.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331339/Office_Storage.webp",
     hotels:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808389/Hotels.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331285/Hotels.webp",
     restaurants:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808390/Restaurants.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331285/Restaurants_Cafes_Bars.webp",
     cafes:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808387/Cafes.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331285/Cofe_And_bars.webp",
     builtSpace:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808386/BuiltSpace.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331667/Learning_Spaces_section.webp",
     healthcareOne:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808387/Healthcare1.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331168/Office_Education_Furniture.webp",
     healthcareTwo:
-      "https://res.cloudinary.com/lamiwud/image/upload/v1794808387/Healthcare2.webp",
+      "https://res.cloudinary.com/lamiwud/image/upload/v1797331169/Home_Healthcare_Furniture.webp",
   },
 
   productPage: {
@@ -56,8 +56,9 @@ export const cloudinary = {
   },
 
   contactPage: {
-    hero: "https://res.cloudinary.com/lamiwud/image/upload/v1794808392/ContactBanner.webp",
-    map: "https://res.cloudinary.com/lamiwud/image/upload/v1794808392/MapImg.webp",
+    hero: "https://res.cloudinary.com/lamiwud/image/upload/v1797332619/contact_Banner.webp",
+    map: "https://res.cloudinary.com/lamiwud/image/upload/v1797332618/Map.webp",
+    contactDetails: "https://res.cloudinary.com/lamiwud/image/upload/v1797332619/ContactDetails.webp"
   },
   blogPage: {
     hero: "https://res.cloudinary.com/lamiwud/image/upload/v1796990460/Blog_banner.webp",
