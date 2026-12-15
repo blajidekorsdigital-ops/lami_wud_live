@@ -45,7 +45,7 @@ const Banner = ({
   description,
   primaryButton,
   secondaryButton,
-  // height,
+  height = "h-[450px] sm:h-[520px] lg:h-[600px] xl:h-[650px]",
   overlay = "bg-gradient-to-r from-[#3A2624ED] to-[#99999900]",
 }) => {
   const bgRef = useRef(null);
@@ -112,7 +112,7 @@ const Banner = ({
     <>
       <section
         ref={sectionRef}
-        className="relative w-full h-[450px] sm:h-[520px] lg:h-[600px] xl:h-[650px] overflow-hidden flex items-center"
+        className={`relative w-full ${height} overflow-hidden flex items-center`}
       >
         {/* Background image (parallax) */}
         <div

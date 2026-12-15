@@ -41,6 +41,7 @@ const Page = () => {
   return (
     <div>
       <Banner
+        height="pb-6"
         bgImage={HeroBg}
         tag="100% WOODBASE PRELAM | MDF & PARTICLE BOARDS"
         title={
